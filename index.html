@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swat Car Parking | Qambar City Center</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="logo.png">
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <img src="logo.png" alt="Swat Car Parking" class="login-logo">
+      <h1>SWAT CAR PARKING</h1>
+      <p class="login-location">Qambar City Center, Mingora Swat</p>
+      <div class="login-rule"></div>
+      <label>Username</label>
+      <input id="loginUser" type="text" placeholder="Enter username" autocomplete="username">
+      <label>Password</label>
+      <input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password">
+      <button class="btn primary full" onclick="login()">LOGIN</button>
+      <div id="loginError" class="error"></div>
+      <div class="submitted-box">
+        <b>Submitted By</b>
+        <span>M. Siraj</span>
+        <span>Babar Iqbal</span>
+        <span>Zaryab Hussain</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="logo.png" alt="Logo" class="brand-logo">
+        <div>
+          <h1>SWAT CAR PARKING</h1>
+          <p>Qambar City Center, Mingora Swat</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="rate-pill">Rs. 200 / 24 Hours</div>
+        <div class="clock" id="liveClock"></div>
+        <button class="btn toggle-btn" id="togglePanelBtn" onclick="toggleSidePanel()" title="Show / Hide Entry Panel">
+          <span id="toggleIcon">☰</span> Entry Panel
+        </button>
+        <button class="btn danger" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- LEFT SLIDE PANEL -->
+      <aside id="sidePanel" class="side-panel open">
+        <div class="panel-inner">
+          <div class="panel-header">
+            <h2>Vehicle Entry</h2>
+            <button class="icon-btn" onclick="toggleSidePanel()" title="Hide panel">✕</button>
+          </div>
+
+          <section class="form-section">
+            <label>Vehicle Type</label>
+            <select id="vehicleType" onchange="updateVehiclePreview()">
+              <option value="Car">🚗 Car</option>
+              <option value="Suzuki / Van">🚐 Suzuki / Van</option>
+              <option value="Bike">🏍️ Bike</option>
+              <option value="Cycle">🚲 Cycle</option>
+              <option value="Jeep">🚙 Jeep</option>
+              <option value="Pickup">🛻 Pickup</option>
+              <option value="Truck">🚚 Truck</option>
+              <option value="Rikshaw">🛺 Rikshaw</option>
+            </select>
+
+            <div class="vehicle-preview" id="vehiclePreview">
+              <span class="preview-icon">🚗</span>
+              <span class="preview-label">Car</span>
+            </div>
+
+            <label>Vehicle Number *</label>
+            <input id="vehicleNumber" placeholder="e.g. ABC-123">
+
+            <label>Owner Name *</label>
+            <input id="ownerName" placeholder="Owner full name">
+
+            <label>CNIC Number</label>
+            <input id="cnic" placeholder="xxxxx-xxxxxxx-x">
+
+            <label>Phone Number</label>
+            <input id="phone" placeholder="03xx-xxxxxxx">
+
+            <label>Assign Parking Spot *</label>
+            <select id="spotSelect">
+              <option value="">Select available spot</option>
+            </select>
+
+            <div class="charge-box">
+              <span>Charges (24 Hours)</span>
+              <b>Rs. 200/-</b>
+            </div>
+
+            <label>Amount Received</label>
+            <input id="amountReceived" type="number" min="0" value="200" placeholder="200">
+
+            <label>Note (optional)</label>
+            <input id="entryNote" placeholder="Any note...">
+
+            <div class="form-actions">
+              <button class="btn primary" onclick="parkVehicle()">PARK VEHICLE</button>
+              <button class="btn secondary" onclick="resetEntry()">RESET</button>
+            </div>
+          </section>
+
+          <section class="form-section checkout-section">
+            <h3>🚪 Checkout</h3>
+            <input id="checkoutSearch" placeholder="Token or Vehicle No.">
+            <button class="btn orange full" onclick="findCheckout()">FIND VEHICLE</button>
+            <div id="checkoutResult" class="checkout-result">Enter token or vehicle number.</div>
+          </section>
+
+          <section class="form-section">
+            <h3>📊 Daily Closing</h3>
+            <p class="hint">Parking day: 10:00 AM → 12:00 AM</p>
+            <button class="btn dark full" onclick="showClosing()">CLOSE / VIEW DAY</button>
+            <button class="btn secondary full" style="margin-top:8px" onclick="exportBackup()">BACKUP JSON</button>
+          </section>
+        </div>
+      </aside>
+
+      <!-- MAIN MAP AREA -->
+      <main class="map-area">
+        <div class="stats-bar">
+          <div class="stat"><span>Total</span><b id="totalSpaces">60</b></div>
+          <div class="stat available"><span>Available</span><b id="availableSpaces">60</b></div>
+          <div class="stat occupied"><span>Occupied</span><b id="occupiedSpaces">0</b></div>
+          <div class="stat cash"><span>Today's Cash</span><b id="todayCash">Rs. 0</b></div>
+          <div class="stat vehicles"><span>Today's Vehicles</span><b id="todayVehicles">0</b></div>
+          <div class="stat due"><span>Outstanding</span><b id="outstanding">Rs. 0</b></div>
+        </div>
+
+        <div class="map-wrapper">
+          <div class="parking-map" id="parkingMap">
+            <!-- Labels -->
+            <div class="zone-label north">NORTH SIDE — 10 SPACES</div>
+            <div class="zone-label south">SOUTH SIDE — 10 SPACES</div>
+            <div class="zone-label west">WEST SIDE — 10 SPACES</div>
+            <div class="zone-label east">EAST SIDE — 10 SPACES</div>
+            <div class="zone-label center">CENTER AREA — 20 SPACES</div>
+
+            <div class="gate entry">ENTRY GATE</div>
+            <div class="gate exit">EXIT GATE</div>
+
+            <div id="spotsLayer"></div>
+          </div>
+        </div>
+
+        <div class="legend-bar">
+          <span><i class="dot available-dot"></i> Available</span>
+          <span><i class="dot occupied-dot"></i> Occupied</span>
+          <span><i class="dot selected-dot"></i> Selected</span>
+          <span class="hint">Click empty spot to assign • Click vehicle for details</span>
+        </div>
+
+        <!-- Parked vehicles table (collapsible) -->
+        <section class="table-panel">
+          <div class="table-head" onclick="toggleTable()">
+            <h3>Currently Parked Vehicles <span id="tableCount">(0)</span></h3>
+            <span id="tableToggle">▼</span>
+          </div>
+          <div id="tableBody" class="table-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Token</th><th>Spot</th><th>Vehicle</th><th>Type</th>
+                    <th>Owner</th><th>Entry</th><th>Received</th><th>Due</th><th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="parkedTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <div>
+        <img src="logo.png" alt="" class="footer-logo">
+        <b>SWAT CAR PARKING</b> • Qambar City Center, Mingora Swat
+      </div>
+      <span>Submitted by: M. Siraj, Babar Iqbal, Zaryab Hussain</span>
+    </footer>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
